@@ -1,0 +1,40 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model DataSensor {
+  id          Int      @id @default(autoincrement())
+  temperature Float
+  humidity    Float
+  light       Int
+  dust        Int?
+  co2         Int?
+  rain        Int?
+  warning     Boolean? @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+}
+
+model ActionHistory {
+  id        Int      @id @default(autoincrement())
+  device    Device
+  action    Action
+  createdAt DateTime @default(now()) @map("created_at")
+}
+
+enum Device {
+  AIR_CONDITIONER
+  LED
+  FAN
+}
+
+enum Action {
+  ON
+  OFF
+}

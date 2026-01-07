@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <link rel="stylesheet" href="assets/css/action.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smart Home — Action History</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="./api.js"></script>
+
+</head>
+<body>
+<div class="app">
+  <aside class="aside card">
+    <div class="brand"><div class="brand-badge">SH</div><h1>SMART HOME</h1></div>
+    <nav class="nav">
+      <a href="home.html">🏠 Home</a>
+      <a href="data.html">📊 Data Sensor</a>
+      <a href="#" class="active">🕘 Action History</a>
+      <a href="profile.html">👤 Profile</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">Action History</h1>
+
+    <section class="kpis">
+      <div class="kpi"><h3>Đèn</h3><div class="row"><span id="d1On"  class="pill ok">ON: 0</span><span id="d1Off" class="pill bad">OFF: 0</span></div></div>
+      <div class="kpi"><h3>Quạt</h3><div class="row"><span id="d2On"  class="pill ok">ON: 0</span><span id="d2Off" class="pill bad">OFF: 0</span></div></div>
+      <div class="kpi"><h3>Điều hòa</h3><div class="row"><span id="d3On"  class="pill ok">ON: 0</span><span id="d3Off" class="pill bad">OFF: 0</span></div></div>
+    </section>
+
+    <div class="toolbar">
+      <select id="dev" class="select">
+        <option value="all">Tất cả thiết bị</option>
+        <option value="den1">Đèn</option>
+        <option value="den2">Quạt</option>
+        <option value="den3">Điều hòa</option>
+      </select>
+      <select id="time" class="select">
+        <option value="today">Hôm nay</option>
+        <option value="7d">7 ngày</option>
+        <option value="all" selected>Tất cả</option>
+      </select>
+      <select id="state" class="select">
+        <option value="all" selected>Trạng thái (tất cả)</option>
+        <option value="on">Chỉ ON</option>
+        <option value="off">Chỉ OFF</option>
+      </select>
+      <input id="q" class="input" type="search" placeholder="Tìm ID / ghi chú..." />
+      <button id="btnSearch" class="btn">Tìm</button>
+      <span id="count" class="count">0 bản ghi</span>
+    </div>
+
+    <section class="table-card card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Thời gian</th><th>ID</th><th>Thiết bị</th><th>Hành động</th><th>Giá trị</th><th>Nguồn</th><th>Ghi chú</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button class="btn" id="prev">← Trước</button>
+        <button class="btn" id="next">Sau →</button>
+        <div class="page-info" id="pageInfo">Trang 1/1</div>
+        <div class="rows-per-page">
+          <span class="muted">Dòng/trang:</span>
+          <select class="select" id="pageSize"><option>5</option><option>10</option><option selected>20</option><option>50</option></select>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+  <script src="assets/js/action.js"></script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+openapi: 3.0.3
+info:
+  title: IoT Dashboard Backend
+  version: 1.0.0
+  description: REST endpoints for managing sensor readings and device actions.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Health check
+      des  cription: Returns a simple payload indicating the service is running.
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  service:
+                    type: string
+                    example: iot-dashboard-backend
+                  ts:
+                    type: integer
+                    format: int64
+                required:
+                  - ok
+                  - service
+  /table/data:
+    get:
+      summary: List sensor readings
+      description: Retrieve paginated sensor readings for the dashboard data table.
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            enum: [id, temperature, humidity, light, createdAt]
+            default: id
+        - in: query
+          name: order
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: Optional numeric search value that is matched against temperature, humidity or light.
+      responses:
+        "200":
+          description: Paginated sensor readings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedDataSensorResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /table/action:
+    get:
+      summary: List action history
+      description: Retrieve paginated device action history.
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - in: query
+          name: order
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: Paginated action history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedActionHistoryResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      summary: Trigger device action
+      description: Publishes an action to the device and records it in the history.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateActionRequest"
+      responses:
+        "201":
+          description: Action stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateActionResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /data:
+    post:
+      summary: Ingest sensor reading
+      description: Store a new sensor reading received from devices.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSensorRequest"
+      responses:
+        "201":
+          description: Sensor reading stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateSensorResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    DataSensor:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 123
+        temperature:
+          type: number
+          format: float
+          example: 26.3
+        humidity:
+          type: number
+          format: float
+          example: 55.2
+        light:
+          type: integer
+          example: 320
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-16T07:54:11.000Z"
+      required:
+        - id
+        - temperature
+        - humidity
+        - light
+        - createdAt
+    ActionHistory:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 42
+        device:
+          type: string
+          enum: [AIR_CONDITIONER, LED, FAN]
+          example: LED
+        action:
+          type: string
+          enum: [ON, OFF]
+          example: ON
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-16T07:54:11.000Z"
+      required:
+        - id
+        - device
+        - action
+        - createdAt
+    PaginatedDataSensorResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        total:
+          type: integer
+          example: 150
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 20
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DataSensor"
+      required:
+        - ok
+        - total
+        - page
+        - pageSize
+        - items
+    PaginatedActionHistoryResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        total:
+          type: integer
+          example: 45
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 20
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActionHistory"
+      required:
+        - ok
+        - total
+        - page
+        - pageSize
+        - items
+    CreateActionRequest:
+      type: object
+      properties:
+        device:
+          type: string
+          enum: [AIR_CONDITIONER, LED, FAN]
+        action:
+          type: string
+          enum: [ON, OFF]
+      required:
+        - device
+        - action
+      example:
+        device: LED
+        action: ON
+    CreateActionResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        item:
+          $ref: "#/components/schemas/ActionHistory"
+      required:
+        - ok
+        - item
+    CreateSensorRequest:
+      type: object
+      properties:
+        temperature:
+          type: number
+          format: float
+        humidity:
+          type: number
+          format: float
+        light:
+          type: integer
+      required:
+        - temperature
+        - humidity
+        - light
+      example:
+        temperature: 28.1
+        humidity: 57.4
+        light: 410
+    CreateSensorResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        item:
+          $ref: "#/components/schemas/DataSensor"
+      required:
+        - ok
+        - item
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Invalid request payload"
+        path:
+          type: string
+          nullable: true
+      required:
+        - message

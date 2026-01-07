@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <link rel="stylesheet" href="assets/css/profile.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Home — Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  
+</head>
+<body>
+  <div class="app">
+    <!-- Aside -->
+    <aside class="aside card">
+      <div class="brand">
+        <div class="brand-badge">SH</div>
+        <h1>SMART HOME</h1>
+      </div>
+      <nav class="nav">
+        <a href="home.html">🏠 Home</a>
+        <a href="data.html">📊 Data Sensor</a>
+        <a href="action.html">🕘 Action History</a>
+        <a href="#" class="active">👤 Profile</a>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Banner PTIT -->
+      <section class="banner card">
+        <img src="Logo_PTIT_University.png" alt="PTIT logo">
+        <h2>Học viện Công nghệ Bưu chính Viễn thông (PTIT)</h2>
+      </section>
+
+      <!-- Profile card -->
+      <section class="profile card">
+        <div class="profile-grid">
+          <div class="avatar">
+            <img src="Untitled.png" alt="Ảnh sinh viên">
+          </div>
+          <div class="form">
+            <div class="row"><div class="label">Họ và tên</div><div class="value">Tào Đức Thiện</div></div>
+            <div class="row"><div class="label">Mã sinh viên</div><div class="value">B22DCCN826</div></div>
+            <div class="row"><div class="label">Môn học</div><div class="value">IoT</div></div>
+            <div class="row"><div class="label">Email</div><div class="value">Taothien136@gmail.com</div></div>
+            <div class="row"><div class="label">Github</div><div class="value"><a href="https://github.com/doisonggio1" target="_blank">https://github.com/doisonggio1</a></div></div>
+            <div class="row"><div class="label">Figma</div><div class="value"><a href="https://www.figma.com/design/SmNgDKz00CqH3TFCxoKMGZ/Figma-basics?node-id=603-485&amp;p=f" target="_blank">https://www.figma.com/design/SmNgDKz00CqH3TFCxoKMGZ/Figma-basics?node-id=603-485&amp;p=f</a></div></div>
+            <div class="row"><div class="label">API Docs</div><div class="value"><a href="http://localhost:3000/docs/#/" target="_blank">http://localhost:3000/docs/#/</a></div></div>
+            <div class="row"><div class="label">Last online</div><div class="value" id="lastOnline">—</div></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="history.back()">← Quay lại</button>
+          <button class="btn primary" onclick="window.print()">In / Lưu PDF</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right sidebar (empty for consistency) -->
+    <aside class="devices card">
+      <div style="padding: 20px; text-align: center; color: var(--muted);">
+        <div style="font-size: 48px; margin-bottom: 10px;">👤</div>
+        <div style="font-weight: 600; margin-bottom: 5px;">Profile Page</div>
+        <div style="font-size: 12px;">Thông tin cá nhân</div>
+      </div>
+    </aside>
+  </div>
+
+  
+  <script src="assets/js/profile.js"></script>
+</body>
+</html>
+
+
+

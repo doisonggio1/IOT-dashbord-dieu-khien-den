@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE `datasensor` ADD COLUMN `co2` INTEGER NULL,
+    ADD COLUMN `dust` INTEGER NULL,
+    ADD COLUMN `warning` BOOLEAN NULL DEFAULT false;

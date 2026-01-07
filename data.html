@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <link rel="stylesheet" href="assets/css/data.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smart Home — Data Sensor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+</head>
+<body>
+<div class="app">
+  <aside class="aside card">
+    <div class="brand"><div class="brand-badge">SH</div><h1>SMART HOME</h1></div>
+    <nav class="nav">
+      <a href="home.html">🏠 Home</a>
+      <a href="#" class="active">📊 Data Sensor</a>
+      <a href="action.html">🕘 Action History</a>
+      <a href="profile.html">👤 Profile</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">Data Sensor</h1>
+    <div class="toolbar">
+      <input id="q" class="input" type="search" placeholder="Search" />
+      <button class="btn" id="btnSearch">Tìm</button>
+      <select class="select" id="sortBy">
+        <option value="id">ID</option>
+        <option value="temperature">Nhiệt độ</option>
+        <option value="humidity">Độ ẩm</option>
+        <option value="light">Ánh sáng</option>
+        <option value="dust">Dust</option>
+        <option value="co2">CO₂</option>
+        <option value="rain">Mưa</option>
+        <option value="createdAt" selected>Thời gian</option>
+      </select>
+      <select class="select" id="order">
+        <option value="desc" selected>Giảm dần</option>
+        <option value="asc">Tăng dần</option>
+      </select>
+    </div>
+
+    <section class="table-card card">
+      <div class="table-head"><h3>Bảng dữ liệu</h3><div class="count"><span id="count">0</span> bản ghi (lọc)</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nhiệt độ (°C)</th>
+              <th>Độ ẩm (%)</th>
+              <th>Ánh sáng (lux)</th>
+              <th>Dust (%)</th>
+              <th>CO₂ (%)</th>
+              <th>Mưa (%)</th>
+              <th>Cảnh báo</th>
+              <th>Thời gian</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button class="btn" id="prev">← Trước</button>
+        <button class="btn" id="next">Sau →</button>
+        <div class="page-info" id="pageInfo">Trang 1/1</div>
+        <div class="rows-per-page">
+          <span class="muted">Dòng/trang:</span>
+          <select class="select" id="pageSize"><option>5</option><option>10</option><option selected>20</option><option>50</option></select>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+</div>
+
+
+  <script src="assets/js/data.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <link rel="stylesheet" href="assets/css/home.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>Smart Home — Realtime</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="aside card">
+    <div class="brand">
+      <div class="brand-badge">SH</div>
+      <h1>SMART HOME</h1>
+    </div>
+    <nav class="nav">
+      <a href="#" class="active">🏠 Home</a>
+      <a href="data.html">📊 Data Sensor</a>
+      <a href="action.html">🕘 Action History</a>
+      <a href="profile.html">👤 Profile</a>
+    </nav>
+    <div class="api-panel">
+      <div class="api-label">API Base</div>
+      <div class="api-input">
+        <input id="apiInput" type="text" placeholder="http://localhost:3000">
+        <button id="apiSave">Save</button>
+      </div>
+      <div id="apiStatus" class="api-status"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="stats">
+      <div class="stat card"><div class="chip">℃</div><div><h3>Nhiệt độ</h3><div class="val" id="tempVal">--</div></div></div>
+      <div class="stat card"><div class="chip">💧</div><div><h3>Độ ẩm</h3><div class="val" id="humVal">--</div></div></div>
+      <div class="stat card"><div class="chip">☀️</div><div><h3>Ánh sáng</h3><div class="val" id="luxVal">--</div></div></div>
+      <div class="stat card" id="dustStat"><div class="chip">Dust</div><div><h3>Dust</h3><div class="val" id="dustVal">--</div></div></div>
+      <div class="stat card" id="co2Stat"><div class="chip">CO₂</div><div><h3>CO₂</h3><div class="val" id="co2Val">--</div></div></div>
+      <div class="stat card" id="rainStat"><div class="chip">🌧️</div><div><h3>Mưa</h3><div class="val" id="rainVal">--</div></div></div>
+    </section>
+
+    <section class="panel card">
+      <div class="panel-title">Biểu đồ thời gian thực</div>
+      <div class="panel-sub">ESP32 · DHT11/DHT22 · LDR</div>
+      <div class="chart-wrap chart-sm"><canvas id="lineChart"></canvas></div>
+    </section>
+
+    <section class="panel card dual-panels">
+      <div>
+        <div class="panel-title">Dust realtime</div>
+        <div class="panel-sub">5 điểm gần nhất</div>
+        <div class="chart-wrap chart-xs"><canvas id="dustChart"></canvas></div>
+      </div>
+      <div>
+        <div class="panel-title">CO₂ realtime</div>
+        <div class="panel-sub">5 điểm gần nhất</div>
+        <div class="chart-wrap chart-xs"><canvas id="co2Chart"></canvas></div>
+      </div>
+      <div>
+        <div class="panel-title">Lượng mưa realtime</div>
+        <div class="panel-sub">5 điểm gần nhất</div>
+        <div class="chart-wrap chart-xs"><canvas id="rainChart"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="devices card">
+    <div class="device-status">
+      <div id="deviceStatus" class="status-connected">Thiết bị đã kết nối</div>
+    </div>
+    <div class="device card"><div class="chip">💡</div><div><div class="dev-name">Đèn</div><div class="dev-sub">Device</div></div><label class="switch"><input id="sw1" type="checkbox"></label></div>
+    <div class="device card"><div class="chip">🌀</div><div><div class="dev-name">Quạt</div><div class="dev-sub">Device</div></div><label class="switch"><input id="sw2" type="checkbox"></label></div>
+    <div class="device card"><div class="chip">❄️</div><div><div class="dev-name">Điều hòa</div><div class="dev-sub">Device</div></div><label class="switch"><input id="sw3" type="checkbox"></label></div>
+  </aside>
+</div>
+
+<script src="assets/js/home.js"></script>
+</body>
+</html>

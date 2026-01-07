@@ -1,0 +1,120 @@
+*Data  -> dashboard
+ESP32 xuất dữ liệu lên MQTT
+iot_esp32.ino gọi publishSensorData() định kỳ: đọc DHT, LDR, giả lập Dust/CO₂/Mưa, gói thành JSON rồi client.publish(TOPIC_DATA, payload)
+iot_esp32.inoLines 159-182
+
+2. Backend nghe MQTT và lưu DB
+•	backend/src/mqtt.js kết nối broker, subscribe TOPIC_SENSOR, validate JSON và prisma.dataSensor.create({...})
+mqtt.jsLines 60-99
+  }
+3. API trả dữ liệu cho dashboard 
+•	Endpoint GET /table/data trong dataController.js đọc query (page, sort, q) và trả items từ Prisma:
+dataController.jsLines 28-60
+4. Frontend nhận MQTT realtime( 527-585)
+•	assets/js/home.js kết nối mqtt.connect(...), lắng nghe TOPIC_DATA ngay trên trình duyệt:
+
+
+* Hàm lưu trạng thái esp (line 118 home.js)
+const ONLINE_WINDOW_MS = 20000;      
+  const OFFLINE_DEBOUNCE_MS = 5000; 
+  hàm recomputerconection chạy định kỳ , nếu trong vòng 20s vẫn có tín hiệu thì onlinewindow vẫn có tín hiệu mới , device connect nhận true , nếu quá 5s thì pendingoffline bắt đầu đếm 5s 
+updateDeviceControls() dùng deviceConnected để đổi dòng chữ “Thiết bị đã kết nối/đã ngắt”, đồng thời khóa các công tắc khi offline.
+
+
+* Hàm lưu trạng thái đèn:
+Esp32.ino(dòng 65) lư
+hàm restoreLedStatesFromNvs() đọc lại các giá trị này để trả đèn về trạng thái trước khi ngắt.
+(289)
+
+* Quy trình bật tắt đèn
+JavaScript gửi lệnh MQTT(500 home.js)
+Điều khiển 3 led qua mqtt (195 ino)
+
+* Quy trình tìm kiếm
+fetchPage() đọc tham số tìm kiếm( data.js 182)
+Nếu nhập số nguyên → hiểu là tìm theo id.
+Nếu nhập time format → createTimeMatcher trả hàm so sánh (theo ngày/giờ).
+matchesQuery() (dòng 32)
+
+1. QUY TRÌNH BẬT/TẮT THIẾT BỊ
+Câu hỏi: "Em hãy giải thích quy trình khi người dùng bật/tắt đèn từ web?"
+Trả lời ở:
+home.js dòng 1064-1083: Event listener
+home.js dòng 806-850: Hàm toggleDevice()
+home.js dòng 791-802: publishCmd() gửi MQTT
+iot_esp32.ino dòng 195: ESP32 nhận lệnh
+home.js dòng 961-1041: Xử lý ACK
+2. QUY TRÌNH GỬI DỮ LIỆU CẢM BIẾN
+Câu hỏi: "Dữ liệu cảm biến được gửi lên server như thế nào?"
+Trả lời ở:
+iot_esp32.ino dòng 159-182: ESP32 đọc cảm biến và gửi MQTT
+backend/src/mqtt.js dòng 60-99: Backend nhận MQTT và lưu DB
+home.js dòng 906-958: Frontend nhận real-time qua MQTT
+home.js dòng 542-636: Frontend lấy lịch sử từ API
+3. CƠ CHẾ PHÁT HIỆN THIẾT BỊ ONLINE/OFFLINE
+Câu hỏi: "Hệ thống biết ESP32 online hay offline như thế nào?"
+Trả lời ở:
+home.js dòng 145-161: Biến trạng thái và cơ chế debounce
+home.js dòng 2 18-245: Hàm recomputeConnection()
+home.js dòng 892-903: Xử lý MQTT topic esp32/status
+home.js dòng 1044-1056: Xử lý mất kết nối MQTT
+4. LƯU TRỮ VÀ KHÔI PHỤC TRẠNG THÁI THIẾT BỊ
+Câu hỏi: "Khi mất điện rồi bật lại, đèn có về trạng thái cũ không?"
+Trả lời ở:
+Web: home.js dòng 638-668: LocalStorage
+ESP32: iot_esp32.ino dòng 65: NVS (Non-Volatile Storage)
+ESP32: iot_esp32.ino dòng 289: restoreLedStatesFromNvs()
+5. XỬ LÝ CẢNH BÁO (WARNING)
+Câu hỏi: "Hệ thống cảnh báo khi nào? Hiển thị như thế nào?"
+Trả lời ở:
+home.js dòng 50-53: Ngưỡng cảnh báo (DUST > 50%, CO2 > 50%)
+home.js dòng 348-360: Hàm shouldRaiseAlert()
+home.js dòng 364-388: Hàm updateAlertBannerState()
+home.js dòng 320-345: Đổi màu card khi vượt ngưỡng
+6. TÌM KIẾM VÀ LỌC DỮ LIỆU
+Câu hỏi: "Người dùng tìm kiếm dữ liệu theo thời gian như thế nào?"
+Trả lời ở:
+data.js dòng 182: Hàm fetchPage()
+data.js dòng 32: Hàm matchesQuery()
+dataController.js dòng 28-60: Backend xử lý query
+7. BIỂU ĐỒ REAL-TIME
+Câu hỏi: "Biểu đồ cập nhật real-time như thế nào?"
+Trả lời ở:
+home.js dòng 55-124: Khởi tạo Chart.js
+home.js dòng 391-450: Push điểm mới vào biểu đồ
+home.js dòng 453-500: Rebuild biểu đồ từ API
+home.js dòng 943-948: Cập nhật khi nhận MQTT data
+8. TRẠNG THÁI PENDING (Chờ xử lý)
+Câu hỏi: "Tại sao khi bấm nút, nút bị khóa một lúc?"
+Trả lời ở:
+home.js dòng 179-216: Quản lý pending state
+home.js dòng 42-45: Timeout 4 giây
+home.js dòng 814-819: Kiểm tra pending trước khi thực thi
+9. ĐỒNG BỘ DỮ LIỆU MQTT VÀ API
+Câu hỏi: "Tại sao cần cả MQTT và API? Không trùng lặp sao?"
+Trả lời:
+MQTT: Real-time, cập nhật ngay lập tức (dòng 906-958)
+API: Dữ liệu lịch sử, đảm bảo đồng bộ khi reload (dòng 542-636)
+home.js dòng 1101-1104: Refresh API mỗi 5 giây
+10. LỊCH SỬ HÀNH ĐỘNG (Action History)
+Câu hỏi: "Hệ thống lưu lịch sử bật/tắt thiết bị ở đâu?"
+Trả lời ở:
+home.js dòng 687-719: pushLocalLog() - Lưu local
+home.js dòng 830-849: POST /table/action - Lưu backend
+home.js dòng 723-771: mergeAck() - Cập nhật khi có ACK
+11. XỬ LÝ NHIỀU ĐỊNH DẠNG DỮ LIỆU
+Câu hỏi: "Nếu ESP32 gửi field temp nhưng DB lưu temperature thì sao?"
+Trả lời ở:
+home.js dòng 570-590: Chuẩn hóa dữ liệu từ API
+home.js dòng 916-938: Xử lý nhiều tên field từ MQTT
+
+SELECT COUNT(*) AS so_lan_bat_den
+FROM actionhistory
+WHERE device = 'LED'
+  AND action = 'ON'
+  AND DATE(created_at) = CURDATE();
+
+  SELECT COUNT(*) AS so_lan_canh_bao
+FROM datasensor
+WHERE warning = 1
+  AND DATE(created_at) = '2025-12-09';
